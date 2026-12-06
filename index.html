@@ -16,6 +16,7 @@
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
+    <!-- Header with Clean White & Bold Red Theme -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 py-3 flex flex-row justify-between items-center gap-2">
             <div class="flex items-center gap-2">
@@ -45,13 +46,13 @@
                 <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
                     <i class="fa-solid fa-shield-halved text-sm"></i>
                 </div>
-                <div><span class="text-[8px] text-slate-400 block uppercase font-semibold">Teams</span><span class="text-sm font-bold text-slate-800">12</span></div>
+                <div><span class="text-[8px] text-slate-400 block uppercase font-semibold">Teams</span><span class="text-sm font-bold text-slate-800">15</span></div>
             </div>
             <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm flex items-center gap-2">
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <i class="fa-solid fa-cloud text-sm"></i>
                 </div>
-                <div><span class="text-[8px] text-slate-400 block uppercase font-semibold">Database</span><span class="text-xs font-bold text-emerald-600" id="sync-status">Local / Connected</span></div>
+                <div><span class="text-[8px] text-slate-400 block uppercase font-semibold">Database</span><span class="text-xs font-bold text-emerald-600" id="sync-status">Local mode</span></div>
             </div>
         </div>
 
@@ -131,94 +132,195 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-
-        // Optional Firebase configuration (if invalid keys are supplied, fallback mode activates seamlessly)
+    <script>
         const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_AUTH_DOMAIN",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_STORAGE_BUCKET",
-            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-            appId: "YOUR_APP_ID"
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: "",
+            measurementId: ""
         };
+
+        let db, doc, setDoc;
+        const storageKey = 'la_liga_15_team_v3_local';
 
         const TEAMS_LIST = [
-           { id: "BAR", name: "Barcelona", logo: "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg", telegram: "https://t.me/Profit_Zio" },
-           { id: "RMA", name: "Real Madrid", logo: "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg", telegram: "https://t.me/Heropool" },
-           { id: "ATM", name: "Atletico Madrid", logo: "https://upload.wikimedia.org/wikipedia/en/f/f4/Atletico_Madrid_2024_logo.svg", telegram: "https://t.me/MESSi_10FC" },
-           { id: "VIL", name: "Villarreal", logo: "https://upload.wikimedia.org/wikipedia/en/7/70/Villarreal_CF_logo.svg", telegram: "https://t.me/HainnH20" },
-           { id: "BET", name: "Real Betis", logo: "https://upload.wikimedia.org/wikipedia/en/1/13/Real_Betis_Balompi%C3%A9.svg", telegram: "https://t.me/Junnpe" },
-           { id: "RSO", name: "Real Sociedad", logo: "https://upload.wikimedia.org/wikipedia/en/f/f1/Real_Sociedad_logo.svg", telegram: "https://t.me/KeeRan_kawor" },
-           { id: "GET", name: "Getafe", logo: "https://upload.wikimedia.org/wikipedia/en/d/dc/Getafe_CF.svg", telegram: "https://t.me/zores11" },
-           { id: "SEV", name: "Sevilla", logo: "https://upload.wikimedia.org/wikipedia/en/3/3b/Sevilla_FC_logo.svg", telegram: "https://t.me/" },
-           { id: "ALA", name: "Alaves", logo: "https://upload.wikimedia.org/wikipedia/en/2/2e/Deportivo_Alav%C3%A9s_logo_%282020%29.svg", telegram: "https://t.me/waiyan1212020" },
-           { id: "ATH", name: "Athletic Bilbao", logo: "https://upload.wikimedia.org/wikipedia/en/9/98/Athletic_Club_Bilbao_logo.svg", telegram: "https://t.me/BWhite099" },
-           { id: "GIR", name: "Girona", logo: "https://upload.wikimedia.org/wikipedia/en/9/90/Girona_FC_Logo.svg", telegram: "https://t.me/APH_Design_Studio_97" },
-           { id: "VAL", name: "Valencia", logo: "https://upload.wikimedia.org/wikipedia/en/c/ce/Valencia_CF_logo_%282009%29.svg", telegram: "https://t.me/agust_HML" }
-        ];
+    {
+        "id": "BAR",
+        "name": "Barcelona",
+        "player": "Gust",
+        "telegram": "https://t.me/Laminthar2007",
+        "logo": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg"
+    },
+    {
+        "id": "RMA",
+        "name": "Real Madrid",
+        "player": "James seng",
+        "telegram": "https://t.me/Jamssseng",
+        "logo": "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg"
+    },
+    {
+        "id": "ATM",
+        "name": "Atlético Madrid",
+        "player": "Andrew",
+        "telegram": "https://t.me/htinshar21",
+        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f9/Atletico_Madrid_Logo_2024.svg/960px-Atletico_Madrid_Logo_2024.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+    },
+    {
+        "id": "ATH",
+        "name": "Athletic Bilbao",
+        "player": "zay ye",
+        "telegram": "https://t.me/Zayye5544",
+        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/98/Club_Athletic_Bilbao_logo.svg/250px-Club_Athletic_Bilbao_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+    },
+    {
+        "id": "SEV",
+        "name": "Sevilla",
+        "player": "kyaw thu min",
+        "telegram": "https://t.me/h_002657",
+        "logo": "https://upload.wikimedia.org/wikipedia/en/3/3b/Sevilla_FC_logo.svg"
+    },
+    {
+        "id": "VIL",
+        "name": "Villarreal",
+        "player": "wofly",
+        "telegram": "https://t.me/Wolfy6203",
+        "logo": "https://upload.wikimedia.org/wikipedia/en/b/b9/Villarreal_CF_logo-en.svg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+    },
+    {
+        "id": "RSO",
+        "name": "Real Sociedad",
+        "player": "lanny",
+        "telegram": "https://t.me/layp07",
+        "logo": "https://upload.wikimedia.org/wikipedia/en/f/f1/Real_Sociedad_logo.svg"
+    },
+    {
+        "id": "OSA",
+        "name": "Osasuna",
+        "player": "kaung khant hmue",
+        "telegram": "https://t.me/kaungkhanthmue10",
+        "logo": "https://media.api-sports.io/football/teams/727.png"
+    },
+    {
+        "id": "BET",
+        "name": "Real Betis",
+        "player": "pi juu",
+        "telegram": "https://t.me/Piju0u",
+        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2f/Real_Betis_2022_logo.svg/1280px-Real_Betis_2022_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+    },
+    {
+        "id": "ALA",
+        "name": "Alavés",
+        "player": "haze",
+        "telegram": "https://t.me/waiyan191203",
+        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f8/Deportivo_Alaves_logo_%282020%29.svg/3840px-Deportivo_Alaves_logo_%282020%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+    },
+    {
+        "id": "CEL",
+        "name": "Celta Vigo",
+        "player": "poe yoe",
+        "telegram": "",
+        "logo": "https://media.api-sports.io/football/teams/538.png"
+    },
+    {
+        "id": "GET",
+        "name": "Getafe",
+        "player": "kaung min thein",
+        "telegram": "https://t.me/Fuhhfg",
+        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/46/Getafe_logo.svg/1280px-Getafe_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+    },
+    {
+        "id": "ELC",
+        "name": "Elche",
+        "player": "kaze",
+        "telegram": "https://t.me/leoqweasd",
+        "logo": "https://media.api-sports.io/football/teams/797.png"
+    },
+    {
+        "id": "ESP",
+        "name": "Espanyol",
+        "player": "k",
+        "telegram": "https://t.me/Shankhot7",
+        "logo": "https://media.api-sports.io/football/teams/540.png"
+    },
+    {
+        "id": "VAL",
+        "name": "Valencia",
+        "player": "H",
+        "telegram": "https://t.me/Neotzy46",
+        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/ce/Valenciacf.svg/960px-Valenciacf.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+    }
+];
 
-        let fixtures = [], currentViewingMatchday = 0, TOTAL_ROUNDS = 11;
+        let fixtures = [], currentViewingMatchday = 0, TOTAL_ROUNDS = TEAMS_LIST.length;
         let standingsData = [];
         
-        // Default Round 1 Results as requested
-        let RESULTS = {
-            0: [
-                { home: "BAR", away: "VAL", hs: 4, as: 0 },
-                { home: "RMA", away: "GIR", hs: 2, as: 5 },
-                { home: "ATM", away: "ATH", hs: 1, as: 7 },
-                { home: "VIL", away: "ALA", hs: 4, as: 1 },
-                { home: "BET", away: "SEV", hs: 6, as: 3 },
-                { home: "RSO", away: "GET", hs: 5, as: 1 }
-            ]
-        };
+        // Fresh season: no inherited scores.
+        let RESULTS = {};
 
         window.onload = async function() {
             generateFixedRoundRobinFixtures();
             renderMatchdaySelector();
             
-            let firebaseInitialized = false;
+            try { RESULTS = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (e) { console.warn(e); }
+            processAllResults();
+            renderFixtures();
+            updateStandingsTable();
+            document.getElementById('sync-status').textContent = 'Local mode';
+            if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) return;
+            document.getElementById('sync-status').textContent = 'Connecting...';
             try {
-                if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-                    const app = initializeApp(firebaseConfig);
-                    const auth = getAuth(app);
-                    const db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        try {
-                            await signInWithCustomToken(auth, __initial_auth_token);
-                        } catch (customErr) {
-                            await signInAnonymously(auth);
-                        }
-                    } else {
+                const { initializeApp } = await import('https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js');
+                const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js');
+                const firestore = await import('https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js');
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = firestore.getFirestore(app);
+                doc = firestore.doc;
+                setDoc = firestore.setDoc;
+                const onSnapshot = firestore.onSnapshot;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (customErr) {
+                        console.warn("Custom token sign-in failed, falling back to anonymous auth:", customErr);
                         await signInAnonymously(auth);
                     }
-                    
-                    const docRef = doc(db, 'tournament_results', 'premier_league_12_team');
-                    onSnapshot(docRef, (docSnap) => {
-                        if (docSnap.exists() && docSnap.data().results) {
-                            const remoteRes = docSnap.data().results;
-                            if (remoteRes && Object.keys(remoteRes).length > 0) {
-                                RESULTS = remoteRes;
-                            }
-                        }
-                        processAllResults();
-                        renderFixtures();
-                        updateStandingsTable();
-                    }, (error) => {
-                        console.warn("Firestore listener warning, using local results:", error);
-                    });
-                    firebaseInitialized = true;
+                } else {
+                    await signInAnonymously(auth);
                 }
-            } catch (e) {
-                console.warn("Firebase not configured or offline, running in local mode:", e);
-                document.getElementById('sync-status').innerText = "Local Mode";
-            }
+                
+                const docRef = doc(db, 'tournament_results', 'la_liga_15_team_v3');
+                
+                onSnapshot(docRef, (docSnap) => {
+                    document.getElementById("sync-status").textContent = "Connected";
+                    if (docSnap.exists() && docSnap.data().results) {
+                        // Merge remote results if available, keeping local defaults as base if empty
+                        const remoteResults = docSnap.data().results;
+                        if (remoteResults && Object.keys(remoteResults).length > 0) {
+                            RESULTS = { ...RESULTS, ...remoteResults };
+                        }
+                    } else {
+                        setDoc(docRef, { results: RESULTS }).catch(console.error);
+                    }
+                    processAllResults();
+                    renderFixtures();
+                    updateStandingsTable();
+                }, (error) => {
+                    db = null;
+                    console.error("Firestore listener error:", error);
+                    document.getElementById("sync-status").textContent = "Offline / Error";
+                    processAllResults();
+                    renderFixtures();
+                    updateStandingsTable();
+                });
 
-            if (!firebaseInitialized) {
+            } catch (e) {
+                db = null;
+                console.error("Auth/Init error:", e);
+                document.getElementById("sync-status").textContent = "Offline / Error";
                 processAllResults();
                 renderFixtures();
                 updateStandingsTable();
@@ -250,14 +352,17 @@
         };
 
         function generateFixedRoundRobinFixtures() {
-            const numTeams = TEAMS_LIST.length;
-            for (let round = 0; round < numTeams - 1; round++) {
-                const roundMatches = [];
-                for (let i = 0; i < numTeams / 2; i++) {
-                    const home = (round + i) % (numTeams - 1), away = (i === 0) ? numTeams - 1 : (numTeams - 1 - i + round) % (numTeams - 1);
-                    roundMatches.push({ home: TEAMS_LIST[home].id, away: TEAMS_LIST[away].id });
+            fixtures = [];
+            const rotation = TEAMS_LIST.map(t => t.id);
+            if (rotation.length % 2) rotation.push(null);
+            for (let round = 0; round < rotation.length - 1; round++) {
+                const matches = [];
+                for (let i = 0; i < rotation.length / 2; i++) {
+                    const home = rotation[i], away = rotation[rotation.length - 1 - i];
+                    if (home && away) matches.push({ home, away });
                 }
-                fixtures.push(roundMatches);
+                fixtures.push(matches);
+                rotation.splice(1, 0, rotation.pop());
             }
         }
 
@@ -299,11 +404,27 @@
                 const card = document.createElement('div');
                 card.className = "bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between shadow-sm hover:border-red-300 transition";
                 card.innerHTML = `
-                    <div class="flex items-center gap-2 w-[40%]"><img src="${h.logo}" class="w-8 h-8 object-contain" crossorigin="anonymous"><a href="${h.telegram}" target="_blank" class="text-xs font-bold truncate text-slate-800 hover:text-red-600">${h.name}</a></div>
+                    <div class="flex items-center gap-2 w-[40%]"><img src="${h.logo}" class="w-8 h-8 object-contain" crossorigin="anonymous"><a ${h.telegram ? `href="${h.telegram}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'} class="text-xs font-bold truncate text-slate-800 hover:text-red-600">${h.name}<span class="block text-[10px] text-slate-500 font-normal">${h.player}</span></a></div>
                     ${scoreDisplay}
-                    <div class="flex items-center gap-2 w-[40%] justify-end"><a href="${a.telegram}" target="_blank" class="text-xs font-bold truncate text-slate-800 hover:text-red-600 text-right">${a.name}</a><img src="${a.logo}" class="w-8 h-8 object-contain" crossorigin="anonymous"></div>`;
+                    <div class="flex items-center gap-2 w-[40%] justify-end"><a ${a.telegram ? `href="${a.telegram}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'} class="text-xs font-bold truncate text-slate-800 hover:text-red-600 text-right">${a.name}<span class="block text-[10px] text-slate-500 font-normal">${a.player}</span></a><img src="${a.logo}" class="w-8 h-8 object-contain" crossorigin="anonymous"></div>`;
                 container.appendChild(card);
             });
+            const playing = new Set(roundData.flatMap(m => [m.home, m.away]));
+            const bye = TEAMS_LIST.find(t => !playing.has(t.id));
+            if (bye) {
+                const note = document.createElement('div');
+                note.className = 'bg-amber-50 border-2 border-amber-400 rounded-xl p-4 flex items-center gap-3 shadow-sm';
+                note.innerHTML = `
+                    <div class="bg-amber-400/15 rounded-lg p-2 shrink-0"><img src="${bye.logo}" alt="" class="w-10 h-10 object-contain"></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[11px] font-black tracking-wider text-amber-700 uppercase"><i class="fa-solid fa-calendar-day mr-1"></i> ROUND ${currentViewingMatchday + 1} · BYE / REST DAY</div>
+                        <div class="text-base font-black text-slate-900">${bye.name}</div>
+                        <div class="text-sm font-semibold text-amber-800">${bye.player}</div>
+                        <div class="text-[11px] text-amber-900 mt-1">ဒီ Round မှာ ကစားရန်မလိုပါ</div>
+                    </div>
+                    <span class="shrink-0 rounded-md bg-amber-400 text-[#332008] px-2 py-1 text-xs font-black">BYE</span>`;
+                container.appendChild(note);
+            }
         }
 
         function updateStandingsTable() {
@@ -313,7 +434,7 @@
             tbody.innerHTML = sorted.map((t, i) => `
                 <tr class="hover:bg-slate-50 transition">
                     <td class="py-3 px-2 text-slate-500 font-semibold">${i+1}</td>
-                    <td class="text-left py-3 pl-2"><a href="${t.telegram}" target="_blank" class="flex items-center gap-2"><img src="${t.logo}" class="w-5 h-5 object-contain" crossorigin="anonymous"><span class="font-semibold text-slate-800 hover:text-red-600">${t.name}</span></a></td>
+                    <td class="text-left py-3 pl-2"><a ${t.telegram ? `href="${t.telegram}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'} class="flex items-center gap-2"><img src="${t.logo}" class="w-5 h-5 object-contain" crossorigin="anonymous"><span class="font-semibold text-slate-800 hover:text-red-600">${t.name}<span class="block text-[9px] text-slate-500">${t.player}</span></span></a></td>
                     <td class="py-3">${t.mp}</td><td class="py-3">${t.w}</td><td class="py-3">${t.d}</td><td class="py-3">${t.l}</td>
                     <td class="py-3 hidden sm:table-cell">${t.gf}</td><td class="py-3 hidden sm:table-cell">${t.ga}</td>
                     <td class="py-3">${t.gd}</td><td class="py-3 font-black text-red-600">${t.pts}</td>
@@ -383,20 +504,20 @@
                 const row = document.createElement('div');
                 row.className = "bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2";
                 row.innerHTML = `
-                    <div class="text-xs font-bold w-[38%] truncate text-right text-slate-800">${h.name}</div>
+                    <div class="text-xs font-bold w-[38%] truncate text-right text-slate-800">${h.name}<span class="block text-[9px] text-slate-500">${h.player}</span></div>
                     <div class="flex items-center gap-1 w-[24%] justify-center">
                         <input type="number" min="0" data-home="${h.id}" data-away="${a.id}" class="hs-input w-10 bg-white border border-slate-300 rounded text-center text-xs font-bold py-1 text-slate-800 focus:outline-none focus:border-red-600" value="${res.hs !== undefined ? res.hs : ''}">
                         <span class="text-slate-400">-</span>
                         <input type="number" min="0" data-home="${h.id}" data-away="${a.id}" class="as-input w-10 bg-white border border-slate-300 rounded text-center text-xs font-bold py-1 text-slate-800 focus:outline-none focus:border-red-600" value="${res.as !== undefined ? res.as : ''}">
                     </div>
-                    <div class="text-xs font-bold w-[38%] truncate text-slate-800">${a.name}</div>
+                    <div class="text-xs font-bold w-[38%] truncate text-slate-800">${a.name}<span class="block text-[9px] text-slate-500">${a.player}</span></div>
                 `;
                 container.appendChild(row);
             });
         };
 
         window.saveAllResults = async function() {
-            const roundIdx = parseInt(document.getElementById('admin-round-select .value') || document.getElementById('admin-round-select').value);
+            const roundIdx = parseInt(document.getElementById('admin-round-select').value);
             const container = document.getElementById('admin-matches-container');
             const hInputs = container.querySelectorAll('.hs-input');
             const aInputs = container.querySelectorAll('.as-input');
@@ -419,7 +540,19 @@
             processAllResults();
             renderFixtures();
             updateStandingsTable();
-            closeAdminModal();
+
+            if (!db) {
+                try { localStorage.setItem(storageKey, JSON.stringify(RESULTS)); closeAdminModal(); }
+                catch (err) { alert('Local save failed.'); console.error(err); }
+                return;
+            }
+            try {
+                const docRef = doc(db, 'tournament_results', 'la_liga_15_team_v3');
+                await setDoc(docRef, { results: RESULTS });
+                closeAdminModal();
+            } catch(err) {
+                console.error("Error saving to Firebase:", err);
+            }
         };
     </script>
 </body>
