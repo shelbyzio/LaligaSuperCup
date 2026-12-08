@@ -208,14 +208,14 @@
         "name": "Real Betis",
         "player": "pi juu",
         "telegram": "https://t.me/Piju0u",
-        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2f/Real_Betis_2022_logo.svg/1280px-Real_Betis_2022_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+        "logo": "https://upload.wikimedia.org/wikipedia/en/1/13/Real_Betis_Balompi%C3%A9.svg"
     },
     {
         "id": "ALA",
         "name": "Alavés",
         "player": "haze",
         "telegram": "https://t.me/waiyan191203",
-        "logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f8/Deportivo_Alaves_logo_%282020%29.svg/3840px-Deportivo_Alaves_logo_%282020%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+        "logo": ""
     },
     {
         "id": "CEL",
@@ -258,13 +258,15 @@
         let standingsData = [];
         
         // Fresh season: no inherited scores.
-        let RESULTS = {};
+        const ROUND_ONE_RESULTS = [{"home": "RMA", "away": "VAL", "hs": 4, "as": 4}, {"home": "ATH", "away": "ELC", "hs": 4, "as": 9}, {"home": "SEV", "away": "GET", "hs": 3, "as": 0}, {"home": "VIL", "away": "CEL", "hs": 2, "as": 3}, {"home": "OSA", "away": "BET", "hs": 1, "as": 9}];
+        let RESULTS = { 0: ROUND_ONE_RESULTS };
 
         window.onload = async function() {
             generateFixedRoundRobinFixtures();
             renderMatchdaySelector();
             
             try { RESULTS = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (e) { console.warn(e); }
+            RESULTS[0] = ROUND_ONE_RESULTS.map(result => ({ ...result }));
             processAllResults();
             renderFixtures();
             updateStandingsTable();
@@ -300,7 +302,7 @@
                         // Merge remote results if available, keeping local defaults as base if empty
                         const remoteResults = docSnap.data().results;
                         if (remoteResults && Object.keys(remoteResults).length > 0) {
-                            RESULTS = { ...RESULTS, ...remoteResults };
+                            RESULTS = { ...RESULTS, ...remoteResults, 0: ROUND_ONE_RESULTS.map(result => ({ ...result })) };
                         }
                     } else {
                         setDoc(docRef, { results: RESULTS }).catch(console.error);
