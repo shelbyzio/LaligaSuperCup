@@ -258,8 +258,10 @@
         let standingsData = [];
         
         // Fresh season: no inherited scores.
-        const ROUND_ONE_RESULTS = [{"home": "RMA", "away": "VAL", "hs": 4, "as": 4}, {"home": "ATH", "away": "ELC", "hs": 4, "as": 9}, {"home": "SEV", "away": "GET", "hs": 3, "as": 0}, {"home": "VIL", "away": "CEL", "hs": 2, "as": 3}, {"home": "OSA", "away": "BET", "hs": 1, "as": 9}];
-        let RESULTS = { 0: ROUND_ONE_RESULTS };
+        const ROUND_ONE_RESULTS = [{"home": "RMA", "away": "VAL", "hs": 4, "as": 4}, {"home": "ATH", "away": "ELC", "hs": 4, "as": 9}, {"home": "SEV", "away": "GET", "hs": 3, "as": 0}, {"home": "VIL", "away": "CEL", "hs": 2, "as": 3}, {"home": "RSO", "away": "ALA", "hs": 5, "as": 3}, {"home": "OSA", "away": "BET", "hs": 1, "as": 9}];
+        const ROUND_TWO_RESULTS = [{"home": "RMA", "away": "ELC", "hs": 5, "as": 0}, {"home": "ATH", "away": "CEL", "hs": 4, "as": 8}, {"home": "SEV", "away": "ALA", "hs": 2, "as": 5}, {"home": "VIL", "away": "BET", "hs": 2, "as": 5}, {"home": "RSO", "away": "OSA", "hs": 5, "as": 2}];
+        const ROUND_THREE_RESULTS = [{"home": "ATM", "away": "ALA", "hs": 5, "as": 2}, {"home": "ATH", "away": "BET", "hs": 4, "as": 6}, {"home": "VIL", "away": "RSO", "hs": 0, "as": 11}];
+        let RESULTS = { 0: ROUND_ONE_RESULTS, 1: ROUND_TWO_RESULTS, 2: ROUND_THREE_RESULTS };
 
         window.onload = async function() {
             generateFixedRoundRobinFixtures();
@@ -267,6 +269,8 @@
             
             try { RESULTS = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (e) { console.warn(e); }
             RESULTS[0] = ROUND_ONE_RESULTS.map(result => ({ ...result }));
+            RESULTS[1] = ROUND_TWO_RESULTS.map(result => ({ ...result }));
+            RESULTS[2] = ROUND_THREE_RESULTS.map(result => ({ ...result }));
             processAllResults();
             renderFixtures();
             updateStandingsTable();
@@ -302,7 +306,7 @@
                         // Merge remote results if available, keeping local defaults as base if empty
                         const remoteResults = docSnap.data().results;
                         if (remoteResults && Object.keys(remoteResults).length > 0) {
-                            RESULTS = { ...RESULTS, ...remoteResults, 0: ROUND_ONE_RESULTS.map(result => ({ ...result })) };
+                            RESULTS = { ...RESULTS, ...remoteResults, 0: ROUND_ONE_RESULTS.map(result => ({ ...result })), 1: ROUND_TWO_RESULTS.map(result => ({ ...result })), 2: ROUND_THREE_RESULTS.map(result => ({ ...result })) };
                         }
                     } else {
                         setDoc(docRef, { results: RESULTS }).catch(console.error);
